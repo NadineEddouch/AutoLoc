@@ -30,4 +30,11 @@ public class ContratController {
     public ContratDTO update(@PathVariable Long id, @RequestBody ContratDTO dto) { return contratMapper.toDto(contratService.update(id, contratMapper.toEntity(dto))); }
     @DeleteMapping("/{id}")
     public void deleteById(@PathVariable Long id) { contratService.deleteById(id); }
+
+    // Atelier 11 - Question 17 : Contrats dont la date de signature est dans l'année en cours
+    @Operation(summary = "Lister les contrats de l'année en cours")
+    @GetMapping("/current-year")
+    public List<ContratDTO> findByDateSignatureCurrentYear() {
+        return contratMapper.toDtoList(contratService.findByDateSignatureCurrentYear());
+    }
 }

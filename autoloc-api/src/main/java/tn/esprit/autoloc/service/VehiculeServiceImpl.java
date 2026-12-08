@@ -8,8 +8,12 @@ import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 // Chap 5: Question 20
@@ -95,5 +99,44 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long, IVeh
     @Override
     public List<Vehicule> findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(Double tarifJournalier) {
         return repository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifJournalier);
+    }
+
+    // Atelier 11 - Question 10 : Recherche véhicule par immatriculation avec gestion exception
+    @Override
+    public Vehicule findByImmatriculation(String immatriculation) {
+        return repository.findByImmatriculation(immatriculation)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", "immatriculation", immatriculation));
+    }
+
+    // Atelier 11 - Question 11 : Recherche véhicules dont l'effectif de l'agence est >= un nombre donné
+    @Override
+    public List<Vehicule> findByAgenceEffectifGreaterThanEqual(Integer effectif) {
+        return repository.findByAgenceEffectifGreaterThanEqual(effectif);
+    }
+
+    // Atelier 11 - Question 12 : Retourner la liste des marques distinctes
+    @Override
+    public List<String> findDistinctMarques() {
+        return repository.findDistinctMarques();
+    }
+
+    // Atelier 11 - Question 13 : Véhicules dont le tarif journalier est > moyenne, triés du plus grand au plus petit
+    @Override
+    public List<Vehicule> findByTarifJournalierGreaterThanAverageOrderByTarifJournalierDesc() {
+        return repository.findByTarifJournalierGreaterThanAverageOrderByTarifJournalierDesc();
+    }
+
+    // Atelier 11 - Question 16 : Ajouter un véhicule par défaut avec la date en cours dans l'immatriculation
+    @Override
+    public Vehicule createDefaultVehicule() {
+        Vehicule vehicule = new Vehicule();
+        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        vehicule.setImmatriculation("DEF" + dateStr);
+        vehicule.setMarque("Default");
+        vehicule.setModele("Default");
+        vehicule.setCategorie(tn.esprit.autoloc.domain.CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(BigDecimal.valueOf(50.0));
+        vehicule.setStatut(tn.esprit.autoloc.domain.StatutVehicule.DISPONIBLE);
+        return create(vehicule);
     }
 }

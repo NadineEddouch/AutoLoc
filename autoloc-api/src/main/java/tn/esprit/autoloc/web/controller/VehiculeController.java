@@ -94,4 +94,40 @@ public class VehiculeController {
             @Parameter(description = "Tarif journalier minimum") @RequestParam Double tarifJournalier) {
         return vehiculeMapper.toDtoList(vehiculeService.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifJournalier));
     }
+
+    // Atelier 11 - Question 10 : Recherche véhicule par immatriculation
+    @Operation(summary = "Rechercher un véhicule par immatriculation")
+    @GetMapping("/search-by-immatriculation/{immatriculation}")
+    public VehiculeDTO findByImmatriculation(@PathVariable String immatriculation) {
+        return vehiculeMapper.toDto(vehiculeService.findByImmatriculation(immatriculation));
+    }
+
+    // Atelier 11 - Question 11 : Recherche véhicules dont l'effectif de l'agence est >= un nombre donné
+    @Operation(summary = "Rechercher des véhicules par effectif minimum de l'agence")
+    @GetMapping("/search-by-agence-effectif")
+    public List<VehiculeDTO> findByAgenceEffectifGreaterThanEqual(
+            @Parameter(description = "Effectif minimum de l'agence") @RequestParam Integer effectif) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByAgenceEffectifGreaterThanEqual(effectif));
+    }
+
+    // Atelier 11 - Question 12 : Retourner la liste des marques distinctes
+    @Operation(summary = "Lister toutes les marques de véhicules")
+    @GetMapping("/marques")
+    public List<String> findDistinctMarques() {
+        return vehiculeService.findDistinctMarques();
+    }
+
+    // Atelier 11 - Question 13 : Véhicules dont le tarif journalier est > moyenne, triés du plus grand au plus petit
+    @Operation(summary = "Lister les véhicules avec tarif supérieur à la moyenne")
+    @GetMapping("/above-average-tarif")
+    public List<VehiculeDTO> findByTarifJournalierGreaterThanAverageOrderByTarifJournalierDesc() {
+        return vehiculeMapper.toDtoList(vehiculeService.findByTarifJournalierGreaterThanAverageOrderByTarifJournalierDesc());
+    }
+
+    // Atelier 11 - Question 16 : Ajouter un véhicule par défaut avec la date en cours dans l'immatriculation
+    @Operation(summary = "Créer un véhicule par défaut")
+    @PostMapping("/default")
+    public VehiculeDTO createDefaultVehicule() {
+        return vehiculeMapper.toDto(vehiculeService.createDefaultVehicule());
+    }
 }

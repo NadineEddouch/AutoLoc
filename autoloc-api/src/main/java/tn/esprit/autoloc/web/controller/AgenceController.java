@@ -13,6 +13,7 @@ import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.service.IAgenceService;
 import tn.esprit.autoloc.web.dto.AgenceDTO;
 import tn.esprit.autoloc.web.dto.AgenceMapper;
+import tn.esprit.autoloc.web.dto.AgenceVehiculeCountDTO;
 
 import java.util.List;
 
@@ -111,5 +112,12 @@ public class AgenceController {
     @GetMapping("/search-by-adresse")
     public List<AgenceDTO> findByAdresseContaining(@RequestParam String adresse) {
         return agenceMapper.toDtoList(agenceService.findByAdresseContaining(adresse));
+    }
+
+    // Atelier 11 - Question 15 : Retourner la liste des agences avec leur nombre de véhicules
+    @Operation(summary = "Lister les agences avec leur nombre de véhicules")
+    @GetMapping("/with-vehicule-count")
+    public List<AgenceVehiculeCountDTO> findAgencesWithVehiculeCount() {
+        return agenceService.findAgencesWithVehiculeCount();
     }
 }

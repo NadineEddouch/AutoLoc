@@ -11,6 +11,7 @@ import tn.esprit.autoloc.exception.NonUniqueResultException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.RapportGeneratorFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.web.dto.AgenceVehiculeCountDTO;
 
 import java.util.List;
 // Chap 5: Question 6
@@ -128,5 +129,11 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public List<Agence> findByAdresseContaining(String adresse) {
         return repository.findByAdresseContaining(adresse);
+    }
+
+    // Atelier 11 - Question 15 : Retourner la liste des agences avec leur nombre de véhicules
+    @Override
+    public List<AgenceVehiculeCountDTO> findAgencesWithVehiculeCount() {
+        return repository.findAgencesWithVehiculeCount();
     }
 }
