@@ -86,4 +86,12 @@ public class VehiculeController {
             @Parameter(description = "Identifiant de l'équipement") @PathVariable Long equipementId) {
         vehiculeService.affecterEquipement(vehiculeId, equipementId);
     }
+
+    // Atelier 11 - Question 7 : Recherche véhicules par tarif journalier >= valeur, triés du plus grand au plus petit
+    @Operation(summary = "Rechercher des véhicules par tarif journalier minimum")
+    @GetMapping("/search-by-tarif")
+    public List<VehiculeDTO> findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(
+            @Parameter(description = "Tarif journalier minimum") @RequestParam Double tarifJournalier) {
+        return vehiculeMapper.toDtoList(vehiculeService.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifJournalier));
+    }
 }

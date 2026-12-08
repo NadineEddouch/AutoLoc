@@ -7,6 +7,7 @@ import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.exception.NonUniqueResultException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.io.RapportGeneratorFactory;
 import tn.esprit.autoloc.repository.IAgenceRepository;
@@ -107,5 +108,25 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         }
         agence.setEffectif(agence.getEmployes().size());
         return repository.save(agence);
+    }
+
+    // Atelier 11 - Question 4 : Recherche par nom exact
+    @Override
+    public Agence findByNom(String nom) {
+        try {
+            var agences = repository.findByNom(nom);
+            if (agences.isEmpty()) {
+                throw new ResourceNotFoundException("Agence", "nom", nom);
+            }
+            return agences.get();
+        } catch (org.springframework.dao.IncorrectResultSizeDataAccessException e) {
+            throw new NonUniqueResultException("Agence", "nom", nom);
+        }
+    }
+
+    // Atelier 11 - Question 6 : Recherche par partie d'adresse
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return repository.findByAdresseContaining(adresse);
     }
 }

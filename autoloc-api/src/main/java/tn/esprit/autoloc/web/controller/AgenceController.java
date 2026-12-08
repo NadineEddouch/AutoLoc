@@ -98,4 +98,18 @@ public class AgenceController {
             @RequestBody List<Employe> employes) {
         return agenceMapper.toDto(agenceService.ajouterEmployes(id, employes));
     }
+
+    // Atelier 11 - Question 5 : Recherche par nom exact
+    @Operation(summary = "Rechercher une agence par nom exact")
+    @GetMapping("/search-by-nom/{nom}")
+    public AgenceDTO findByNom(@PathVariable String nom) {
+        return agenceMapper.toDto(agenceService.findByNom(nom));
+    }
+
+    // Atelier 11 - Question 6 : Recherche par partie d'adresse
+    @Operation(summary = "Rechercher des agences par partie d'adresse")
+    @GetMapping("/search-by-adresse")
+    public List<AgenceDTO> findByAdresseContaining(@RequestParam String adresse) {
+        return agenceMapper.toDtoList(agenceService.findByAdresseContaining(adresse));
+    }
 }

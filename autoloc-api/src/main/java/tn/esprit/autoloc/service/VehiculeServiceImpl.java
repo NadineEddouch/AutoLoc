@@ -10,6 +10,8 @@ import tn.esprit.autoloc.domain.Equipement;
 import tn.esprit.autoloc.domain.Vehicule;
 import tn.esprit.autoloc.repository.IVehiculeRepository;
 
+import java.util.List;
+
 // Chap 5: Question 20
 // Chap 8: Question 16 - utilisation du pattern Strategy
 @Service
@@ -87,5 +89,11 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long, IVeh
         }
         vehicule.getEquipements().add(equipement);
         repository.save(vehicule);
+    }
+
+    // Atelier 11 - Question 7 : Recherche véhicules par tarif journalier >= valeur, triés du plus grand au plus petit
+    @Override
+    public List<Vehicule> findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(Double tarifJournalier) {
+        return repository.findByTarifJournalierGreaterThanEqualOrderByTarifJournalierDesc(tarifJournalier);
     }
 }
