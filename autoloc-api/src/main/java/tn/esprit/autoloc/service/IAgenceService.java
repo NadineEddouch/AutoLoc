@@ -3,6 +3,7 @@ package tn.esprit.autoloc.service;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
 import tn.esprit.autoloc.web.dto.AgenceVehiculeCountDTO;
 
 import java.util.List;
@@ -21,4 +22,7 @@ public interface IAgenceService extends IGenericService<Agence, Long> {
     List<Agence> findByAdresseContaining(String adresse);
     // Atelier 11 - Question 15 : Retourner la liste des agences avec leur nombre de véhicules
     List<AgenceVehiculeCountDTO> findAgencesWithVehiculeCount();
+    // Atelier 12-13 - Question 9 : Retourner la liste des agences avec leur nombre d'employés
+    List<AgenceDTO> findAgencesWithEmployeCount();
+    void checkEffectif();
 }

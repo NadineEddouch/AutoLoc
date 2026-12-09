@@ -120,4 +120,11 @@ public class AgenceController {
     public List<AgenceVehiculeCountDTO> findAgencesWithVehiculeCount() {
         return agenceService.findAgencesWithVehiculeCount();
     }
+
+    // Atelier 12-13 - Question 9 : Retourner la liste des agences avec leur nombre d'employés
+    @Operation(summary = "Lister les agences avec leur nombre d'employés")
+    @GetMapping("/with-employe-count")
+    public List<AgenceDTO> findAgencesWithEmployeCount() {
+        return agenceService.findAgencesWithEmployeCount();
+    }
 }

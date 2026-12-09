@@ -9,8 +9,14 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
 import tn.esprit.autoloc.exception.NonUniqueResultException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
-import tn.esprit.autoloc.io.RapportGeneratorFactory;
+import tn.esprit.autoloc.io.AgenceReporterFactory;
+import tn.esprit.autoloc.io.IAgenceReporter;
+import tn.esprit.autoloc.io.ReportBehavior;
+import tn.esprit.autoloc.io.ReportType;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.web.dto.AgenceDTO;
+import tn.esprit.autoloc.web.dto.AgenceEmployeCountDTO;
+import tn.esprit.autoloc.web.dto.AgenceMapper;
 import tn.esprit.autoloc.web.dto.AgenceVehiculeCountDTO;
 
 import java.util.List;
@@ -19,8 +25,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class BasicAgenceServiceImpl implements IAgenceService {
     private final IAgenceRepository repository;
-    // Chap 8: Question 14 - injection de RapportGeneratorFactory
-    private final RapportGeneratorFactory rapportGeneratorFactory;
+    // Atelier 12-13 - Question 9 : injection du mapper pour convertir les projections
+    private final AgenceMapper agenceMapper;
 
     // Chap 5: Question 7
     @Override
@@ -92,8 +98,11 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public String simuler(Long agenceId, int nombreJours, VehiculeOffre offre) {
         Agence agence = findById(agenceId);
-        IRapportGenerator rapportGenerator = rapportGeneratorFactory.createRapportGenerator();
-        return rapportGenerator.generer(agence, nombreJours, offre);
+        IAgenceReporter rapportGenerator = AgenceReporterFactory.createReport(this);
+        rapportGenerator.putHeader("Agence: " + agence.getNom() + ", Ville: " + agence.getVille());
+        rapportGenerator.putTarif("Offre: " + offre);
+        rapportGenerator.putEffectif("Effectif: " + agence.getEffectif());
+        return rapportGenerator.getString();
     }
 
     // Chap 9: Question 12 - méthode pour ajouter une liste d'employés à une agence
@@ -135,5 +144,35 @@ public class BasicAgenceServiceImpl implements IAgenceService {
     @Override
     public List<AgenceVehiculeCountDTO> findAgencesWithVehiculeCount() {
         return repository.findAgencesWithVehiculeCount();
+    }
+
+    // Atelier 12-13 - Question 9 : Retourner la liste des agences avec leur nombre d'employés
+    @Override
+    public List<AgenceDTO> findAgencesWithEmployeCount() {
+        List<AgenceEmployeCountDTO> projections = repository.findAgencesWithEmployeCount();
+        return agenceMapper.toDtoListFromProjection(projections);
+    }
+
+    // Atelier 12-13 - Question 4 : Implémentation avec reporting de l'en-tête
+    // Atelier 12-13 - Question 10 : Implémentation complète avec vérification des incohérences
+    @Override
+    @ReportBehavior(type = ReportType.STRING)
+    public void checkEffectif() {
+        IAgenceReporter rapportGenerator = AgenceReporterFactory.createReport(this);
+        rapportGenerator.putHeader("Contrôle de l'effectif des agences");
+
+        // Récupérer toutes les agences avec leur nombre d'employés
+        List<AgenceDTO> agences = findAgencesWithEmployeCount();
+
+        // Vérifier les incohérences entre effectif et nbEmployes
+        for (AgenceDTO agence : agences) {
+            if (agence.getEffectif() == null) {
+                rapportGenerator.putEffectif("Agence " + agence.getNom() + " : effectif non défini");
+            } else if (!agence.getEffectif().equals(agence.getNbEmployes())) {
+                rapportGenerator.putEffectif("Agence " + agence.getNom() + " : incohérence détectée - effectif=" + agence.getEffectif() + ", nbEmployes=" + agence.getNbEmployes());
+            }
+        }
+
+        System.out.println(rapportGenerator.getString());
     }
 }

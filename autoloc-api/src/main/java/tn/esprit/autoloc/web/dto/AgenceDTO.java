@@ -24,4 +24,5 @@ public class AgenceDTO {
     private String telephone;
     @Min(value = 0, message = "L'effectif ne peut pas être négatif")
     private Integer effectif;
+    private Integer nbEmployes;
 }
