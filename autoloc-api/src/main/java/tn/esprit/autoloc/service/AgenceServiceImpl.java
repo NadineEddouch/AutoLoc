@@ -161,7 +161,7 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long, IAgenceR
     @Scheduled(fixedRate = 15000)
     public void checkEffectif() {
         IAgenceReporter rapportGenerator = AgenceReporterFactory.createReport(this);
-        rapportGenerator.putHeader("Contrôle de l'effectif des agences");
+        rapportGenerator.putHeader("Verification de l'effectif en cours ...");
 
         // Récupérer toutes les agences avec leur nombre d'employés
         List<AgenceDTO> agences = findAgencesWithEmployeCount();
