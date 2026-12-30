@@ -1,9 +1,10 @@
 package tn.esprit.autoloc.io;
 
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class AgenceLoggerReporter implements IAgenceReporter {
-    Logger logger = Logger.getLogger(getClass().getName());
+    Logger logger = LoggerFactory.getLogger(getClass());
     @Override
     public void putHeader(String msg) {
         logger.info(msg);
