@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
@@ -31,22 +32,53 @@ public abstract class AbstractAgenceServiceImpl implements IAgenceService {
     }
 
     @Override
-    public abstract boolean check(Agence agence, boolean isNew);
+    public boolean check(Agence agence, boolean isNew) {
+        return Utils.isNotEmpty(agence.getNom()) && Utils.isNotEmpty(agence.getTelephone());
+    }
 
     @Override
-    public abstract Agence create(Agence agence);
+    public Agence create(Agence agence) {
+        if (agence.getIdAgence() != null) {
+            throw new IllegalArgumentException("L'identifiant doit être vide à la création");
+        }
+        if (!check(agence, true)) {
+            throw new IllegalArgumentException("Agence invalide");
+        }
+        return repository.save(agence);
+    }
 
     @Override
-    public abstract Agence findById(Long id);
+    public Agence findById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Agence introuvable", id.toString()));
+    }
 
     @Override
-    public abstract List<Agence> findAll();
+    public List<Agence> findAll() {
+        return (List<Agence>) repository.findAll();
+    }
 
     @Override
-    public abstract Agence update(Long id, Agence agence);
+    public Agence update(Long id, Agence agence) {
+        Agence persisted = findById(id);
+        if (!check(agence, false)) {
+            throw new IllegalArgumentException("Agence invalide");
+        }
+        persisted.setNom(agence.getNom());
+        persisted.setVille(agence.getVille());
+        persisted.setAdresse(agence.getAdresse());
+        persisted.setTelephone(agence.getTelephone());
+        persisted.setVehicules(agence.getVehicules());
+        return repository.save(persisted);
+    }
 
     @Override
-    public abstract void deleteById(Long id);
+    public void deleteById(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResourceNotFoundException("Agence introuvable", id.toString());
+        }
+        repository.deleteById(id);
+    }
 
     @Override
     public abstract boolean hasVehicules(Long id);
