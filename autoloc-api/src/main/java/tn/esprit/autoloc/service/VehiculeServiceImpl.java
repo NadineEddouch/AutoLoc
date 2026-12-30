@@ -13,6 +13,7 @@ import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -130,7 +131,7 @@ public class VehiculeServiceImpl extends GenericServiceImpl<Vehicule, Long, IVeh
     @Override
     public Vehicule createDefaultVehicule() {
         Vehicule vehicule = new Vehicule();
-        String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
+        String dateStr = LocalDate.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         vehicule.setImmatriculation("DEF" + dateStr);
         vehicule.setMarque("Default");
         vehicule.setModele("Default");

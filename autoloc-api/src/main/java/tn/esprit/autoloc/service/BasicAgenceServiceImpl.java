@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
+
+import java.util.logging.Logger;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
@@ -24,6 +26,8 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BasicAgenceServiceImpl implements IAgenceService {
+
+    private final Logger logger = Logger.getLogger(getClass().getName());
     private final IAgenceRepository repository;
     // Atelier 12-13 - Question 9 : injection du mapper pour convertir les projections
     private final AgenceMapper agenceMapper;
@@ -173,6 +177,6 @@ public class BasicAgenceServiceImpl implements IAgenceService {
             }
         }
 
-        System.out.println(rapportGenerator.getString());
+        logger.info(rapportGenerator.getString());
     }
 }

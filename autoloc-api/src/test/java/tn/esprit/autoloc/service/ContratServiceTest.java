@@ -92,4 +92,17 @@ class ContratServiceTest {
         Contrat updated = contratService.update(created.getIdContrat(), contrat);
         assertEquals(newDate, updated.getDateSignature());
     }
+
+    @Test
+    void testFindByDateSignatureCurrentYear() {
+        Contrat contrat = new Contrat();
+        contrat.setDateSignature(LocalDate.now(ZoneId.systemDefault()));
+        contrat.setMontantTotal(new BigDecimal("500"));
+        contrat.setValide(true);
+
+        contratService.create(contrat);
+
+        var result = contratService.findByDateSignatureCurrentYear();
+        assertNotNull(result);
+    }
 }

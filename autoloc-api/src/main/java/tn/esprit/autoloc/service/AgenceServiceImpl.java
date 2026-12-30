@@ -5,6 +5,8 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.Utils;
+
+import java.util.logging.Logger;
 import tn.esprit.autoloc.calcul.VehiculeOffre;
 import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.domain.Employe;
@@ -29,6 +31,8 @@ import java.util.List;
 @Service
 @Primary
 public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long, IAgenceRepository> implements IAgenceService {
+
+    private final Logger logger = Logger.getLogger(getClass().getName());
 
     // Chap 6 : question 25 - injection de VehiculeRepository pour désaffecter les véhicules
     private final VehiculeRepository vehiculeRepository;
@@ -175,6 +179,6 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long, IAgenceR
             }
         }
 
-        System.out.println(rapportGenerator.getString());
+        logger.info(rapportGenerator.getString());
     }
 }

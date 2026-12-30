@@ -20,7 +20,7 @@ public class AgenceDTO {
     @Size(min = 5, max = 200, message = "L'adresse doit contenir entre 5 et 200 caractères")
     private String adresse;
     @NotBlank(message = "Le téléphone est obligatoire")
-    @Pattern(regexp = "^[0-9]{8}$", message = "Le téléphone doit contenir 8 chiffres")
+    @Pattern(regexp = "^\\d{8}$", message = "Le téléphone doit contenir 8 chiffres")
     private String telephone;
     @Min(value = 0, message = "L'effectif ne peut pas être négatif")
     private Integer effectif;

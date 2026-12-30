@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 public class VehiculeDTO {
     private Long idVehicule;
     @NotBlank(message = "L'immatriculation est obligatoire")
-    @Pattern(regexp = "^[0-9]{1,4}\\s?[A-Z]{2}\\s?[0-9]{1,5}$", message = "Format d'immatriculation invalide (ex: 123 TN 1234)")
+    @Pattern(regexp = "^\\d{1,4}\\s?[A-Z]{2}\\s?\\d{1,5}$", message = "Format d'immatriculation invalide (ex: 123 TN 1234)")
     private String immatriculation;
     @NotBlank(message = "La marque est obligatoire")
     @Size(min = 2, max = 50, message = "La marque doit contenir entre 2 et 50 caractères")

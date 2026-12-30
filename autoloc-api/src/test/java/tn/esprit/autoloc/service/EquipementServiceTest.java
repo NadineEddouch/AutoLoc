@@ -3,17 +3,29 @@ package tn.esprit.autoloc.service;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Equipement;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.exception.ResourceNotFoundException;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
+@Transactional
 class EquipementServiceTest {
 
     @Autowired
     private IEquipementService equipementService;
+
+    @Autowired
+    private IVehiculeService vehiculeService;
 
     @Test
     void testCreateEquipement() {
@@ -95,5 +107,81 @@ class EquipementServiceTest {
 
         Equipement updated = equipementService.update(created.getIdEquipement(), created);
         assertNotNull(updated);
+    }
+
+    @Test
+    void testDesaffecterVehicules() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle("Equipement Test " + UUID.randomUUID().toString().substring(0, 5));
+
+        Equipement created = equipementService.create(equipement);
+        equipementService.desaffecterVehicules(created.getIdEquipement());
+
+        Equipement found = equipementService.findById(created.getIdEquipement());
+        assertNotNull(found);
+    }
+
+    @Test
+    void testDesaffecterVehiculesWithLinkedVehicules() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle("Equipement Linked " + UUID.randomUUID().toString().substring(0, 5));
+        Equipement created = equipementService.create(equipement);
+
+        Vehicule vehicule = new Vehicule();
+        vehicule.setImmatriculation("TEST" + UUID.randomUUID().toString().substring(0, 5));
+        vehicule.setMarque("Toyota");
+        vehicule.setModele("Yaris");
+        vehicule.setCategorie(CategorieVehicule.CITADINE);
+        vehicule.setTarifJournalier(new BigDecimal("50"));
+        vehicule.setStatut(StatutVehicule.DISPONIBLE);
+
+        List<Equipement> equipements = new ArrayList<>();
+        equipements.add(created);
+        vehicule.setEquipements(equipements);
+
+        vehiculeService.create(vehicule);
+
+        equipementService.desaffecterVehicules(created.getIdEquipement());
+
+        Equipement found = equipementService.findById(created.getIdEquipement());
+        assertNotNull(found);
+    }
+
+    @Test
+    void testDeleteByIdWithVehicules() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle("Equipement Delete " + UUID.randomUUID().toString().substring(0, 5));
+
+        Equipement created = equipementService.create(equipement);
+        equipementService.desaffecterVehicules(created.getIdEquipement());
+        equipementService.deleteById(created.getIdEquipement());
+
+        assertThrows(Exception.class, () -> equipementService.findById(created.getIdEquipement()));
+    }
+
+    @Test
+    void testDeleteByIdNotFound() {
+        assertThrows(ResourceNotFoundException.class, () -> equipementService.deleteById(99999L));
+    }
+
+    @Test
+    void testCheckValid() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle("Valid Equipement");
+        assertTrue(equipementService.check(equipement, true));
+    }
+
+    @Test
+    void testCheckEmptyLibelle() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle("");
+        assertFalse(equipementService.check(equipement, true));
+    }
+
+    @Test
+    void testCheckNullLibelle() {
+        Equipement equipement = new Equipement();
+        equipement.setLibelle(null);
+        assertFalse(equipementService.check(equipement, true));
     }
 }

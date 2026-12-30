@@ -22,4 +22,15 @@ class PaiementServiceTest {
         // IPaiementService est read-only, on teste que findById lève une exception pour un ID inexistant
         assertThrows(Exception.class, () -> paiementService.findById(999999L));
     }
+
+    @Test
+    void testFindById() {
+        var paiements = paiementService.findAll();
+        if (!paiements.isEmpty()) {
+            tn.esprit.autoloc.domain.Paiement first = paiements.get(0);
+            tn.esprit.autoloc.domain.Paiement found = paiementService.findById(first.getIdPaiement());
+            assertNotNull(found);
+            assertEquals(first.getIdPaiement(), found.getIdPaiement());
+        }
+    }
 }

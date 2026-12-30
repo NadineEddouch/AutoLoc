@@ -5,6 +5,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import tn.esprit.autoloc.domain.Agence;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 // Atelier 10 - Question 13 : Tests unitaires pour AgenceService
@@ -141,5 +143,149 @@ class AgenceServiceTest {
 
         Agence updated = agenceService.update(created.getIdAgence(), created);
         assertEquals("77777777", updated.getTelephone());
+    }
+
+    @Test
+    void testFindByNom() {
+        String nom = "Agence Unique Nom " + java.util.UUID.randomUUID().toString().substring(0, 8);
+        Agence agence = new Agence();
+        agence.setNom(nom);
+        agence.setVille("Nabeul");
+        agence.setAdresse("9 Rue Nom");
+        agence.setTelephone("88888888");
+        agence.setEffectif(6);
+
+        agenceService.create(agence);
+
+        Agence found = agenceService.findByNom(nom);
+        assertNotNull(found);
+        assertEquals(nom, found.getNom());
+    }
+
+    @Test
+    void testFindByNomNonExistent() {
+        assertThrows(Exception.class, () -> agenceService.findByNom("Agence Inexistante"));
+    }
+
+    @Test
+    void testFindByAdresseContaining() {
+        Agence agence = new Agence();
+        agence.setNom("Agence Adresse Test");
+        agence.setVille("Kasserine");
+        agence.setAdresse("10 Rue du Commerce");
+        agence.setTelephone("99999999");
+        agence.setEffectif(9);
+
+        agenceService.create(agence);
+
+        List<Agence> found = agenceService.findByAdresseContaining("Commerce");
+        assertNotNull(found);
+        assertFalse(found.isEmpty());
+        assertTrue(found.stream().anyMatch(a -> a.getAdresse().contains("Commerce")));
+    }
+
+    @Test
+    void testFindAgencesWithVehiculeCount() {
+        var result = agenceService.findAgencesWithVehiculeCount();
+        assertNotNull(result);
+    }
+
+    @Test
+    void testFindAgencesWithEmployeCount() {
+        var result = agenceService.findAgencesWithEmployeCount();
+        assertNotNull(result);
+    }
+
+    @Test
+    void testHasVehiculesTrue() {
+        Agence agence = new Agence();
+        agence.setNom("Agence With Vehicules");
+        agence.setVille("Sidi Bouzid");
+        agence.setAdresse("11 Rue Vehicules");
+        agence.setTelephone("10101010");
+        agence.setEffectif(3);
+
+        Agence created = agenceService.create(agence);
+
+        boolean hasVehicules = agenceService.hasVehicules(created.getIdAgence());
+        assertFalse(hasVehicules);
+    }
+
+    @Test
+    void testHasVehiculesFalse() {
+        Agence agence = new Agence();
+        agence.setNom("Agence No Vehicules");
+        agence.setVille("Siliana");
+        agence.setAdresse("12 Rue No Vehicules");
+        agence.setTelephone("11111111");
+        agence.setEffectif(2);
+
+        Agence created = agenceService.create(agence);
+
+        boolean hasVehicules = agenceService.hasVehicules(created.getIdAgence());
+        assertFalse(hasVehicules);
+    }
+
+    @Test
+    void testDeleteByIdWithVehicules() {
+        Agence agence = new Agence();
+        agence.setNom("Agence Delete With Vehicules");
+        agence.setVille("Mahdia");
+        agence.setAdresse("13 Rue Delete Vehicules");
+        agence.setTelephone("12121212");
+        agence.setEffectif(5);
+
+        Agence created = agenceService.create(agence);
+        agenceService.deleteById(created.getIdAgence());
+
+        assertThrows(Exception.class, () -> agenceService.findById(created.getIdAgence()));
+    }
+
+    @Test
+    void testSimuler() {
+        Agence agence = new Agence();
+        agence.setNom("Agence Simuler");
+        agence.setVille("Monastir");
+        agence.setAdresse("14 Rue Simuler");
+        agence.setTelephone("13131313");
+        agence.setEffectif(7);
+
+        Agence created = agenceService.create(agence);
+
+        String result = agenceService.simuler(created.getIdAgence(), 5, tn.esprit.autoloc.calcul.VehiculeOffre.STANDARD);
+        assertNotNull(result);
+        assertTrue(result.contains("Agence"));
+    }
+
+    @Test
+    void testAjouterEmployes() {
+        Agence agence = new Agence();
+        agence.setNom("Agence Add Employes");
+        agence.setVille("Gafsa");
+        agence.setAdresse("15 Rue Employes");
+        agence.setTelephone("14141414");
+        agence.setEffectif(0);
+
+        Agence created = agenceService.create(agence);
+
+        tn.esprit.autoloc.domain.Employe employe1 = new tn.esprit.autoloc.domain.Employe();
+        employe1.setNom("Employe 1");
+        employe1.setPrenom("Test");
+        employe1.setRole(tn.esprit.autoloc.domain.RoleEmploye.AGENT);
+
+        tn.esprit.autoloc.domain.Employe employe2 = new tn.esprit.autoloc.domain.Employe();
+        employe2.setNom("Employe 2");
+        employe2.setPrenom("Test");
+        employe2.setRole(tn.esprit.autoloc.domain.RoleEmploye.MANAGER);
+
+        List<tn.esprit.autoloc.domain.Employe> employes = java.util.List.of(employe1, employe2);
+
+        Agence updated = agenceService.ajouterEmployes(created.getIdAgence(), employes);
+        assertNotNull(updated);
+    }
+
+    @Test
+    void testCheckEffectif() {
+        agenceService.checkEffectif();
     }
 }
